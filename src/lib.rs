@@ -491,7 +491,14 @@ where
 
 fn run_cli_inner(args: &[String]) -> Result<(i32, String), Error> {
     let rest = if args.first().is_some_and(|a| {
-        a.ends_with("postgres-explain-review") || a.ends_with("trysac-postgres-explain-review")
+        let p = std::path::Path::new(a);
+        let file_stem = p.file_stem().and_then(|s| s.to_str()).unwrap_or(a);
+        file_stem.ends_with("postgres-explain-review")
+            || file_stem.ends_with("trysac-postgres-explain-review")
+            || a.ends_with("postgres-explain-review")
+            || a.ends_with("postgres-explain-review.exe")
+            || a.ends_with("trysac-postgres-explain-review")
+            || a.ends_with("trysac-postgres-explain-review.exe")
     }) {
         &args[1..]
     } else {
