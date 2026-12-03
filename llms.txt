@@ -1,16 +1,10 @@
 # postgres-explain-review
 
-> Review Postgres SQL and exported EXPLAIN (ANALYZE, JSON/text) plans: seq scans, bad row estimates, missing indexes, sorts and join choices. Works on files only; never connects to a database Rust crate `trysac-postgres-explain-review`, library `postgres_explain_review`, MIT licensed,
-> Rust >= 1.88 (edition 2024), standard library only.
+Review Postgres SQL and exported EXPLAIN (ANALYZE, JSON/text) plans: seq scans, bad row estimates, missing indexes, sorts and join choices. Works on files only; never connects to a database.
 
-## Docs
+## Documentation
 
-- [README](README.md): problem, install, usage example
-- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
-- [Architecture](docs/ARCHITECTURE.md): shape of the crate and its public API
-- [Testing](docs/TESTING.md): how to run and extend the tests
-
-## Optional
-
-- [Stack](docs/STACK.md): tools used and discarded
-- [Changelog](CHANGELOG.md): release history
+- [README](README.md): Problem, installation, usage, API summary.
+- [Architecture](docs/ARCHITECTURE.md): Crate design and module layout.
+- [Security](docs/SECURITY.md): Threat model and resource limits.
+- [Testing](docs/TESTING.md): Testing tiers and coverage.

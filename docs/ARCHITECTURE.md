@@ -1,31 +1,10 @@
 # Architecture
 
-## Purpose
+`postgres-explain-review` is a zero-dependency Rust crate that performs static analysis on Postgres plans.
 
-`trysac-postgres-explain-review` is a small, dependency-free Rust library: Review Postgres SQL and exported EXPLAIN (ANALYZE, JSON/text) plans: seq scans, bad row estimates, missing indexes, sorts and join choices. Works on files only; never connects to a database
+## Components
 
-## Shape
-
-```text
-caller code --> crate postgres_explain_review (src/lib.rs)
-                    |
-                    +-- pure functions, no I/O, no global mutable state
-                    +-- private modules under src/ (optional)
-```
-
-- **Public API**: every `pub` item reachable from `src/lib.rs`. Private modules and `pub(crate)` items
-  may change without a major version.
-- **Errors**: invalid input returns `Err` with the crate's `Error` enum (`#[non_exhaustive]`, so new
-  variants are not breaking). The library never panics on input, prints or exits.
-- **Side effects**: none. If a feature needs I/O, accept a trait (`std::io::Read` or a small custom
-  one) instead of opening resources, and record the choice in an ADR.
-- **Safety**: `unsafe` code is forbidden by the crate's lints.
-
-## Quality contract
-
-`scripts/check` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
-
-## Decisions
-
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+- `src/parser.rs`: Implements a bounded recursive-descent parser for PostgreSQL 14-17 `EXPLAIN (FORMAT JSON)` and a state-machine parser for text-based plans. Enforces `MAX_INPUT_BYTES` (10 MiB) and `MAX_PARSE_DEPTH` (64).
+- `src/rules.rs`: Contains the evaluation logic for rules SK040-R01 through SK040-R07. It traverses the plan tree, calculating exclusive self-time for each node and identifying bottlenecks.
+- `src/format.rs`: Provides deterministic serialization for `AnalysisReport` and `DiffReport` into JSON or Markdown.
+- `src/bin/postgres-explain-review.rs`: A thin CLI wrapper that parses arguments and executes the logic defined in `lib.rs`.
