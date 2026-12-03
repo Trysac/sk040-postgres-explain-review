@@ -246,9 +246,92 @@ fn invalid_json_and_usage_errors_return_exit_2() {
 
     assert_eq!(Severity::Error.as_str(), "error");
     assert_eq!(Severity::Warning.as_str(), "warning");
+    assert_eq!(RuleId::R01SeqScanHighFilterDiscard.to_string(), "SK040-R01");
+    assert_eq!(RuleId::R02BadRowEstimate.to_string(), "SK040-R02");
+    assert_eq!(RuleId::R03ExternalSort.to_string(), "SK040-R03");
+    assert_eq!(RuleId::R04NestedLoopUnindexedInner.to_string(), "SK040-R04");
+    assert_eq!(
+        RuleId::R05IndexScanHighFilterDiscard.to_string(),
+        "SK040-R05"
+    );
+    assert_eq!(RuleId::R06SqlAntiPattern.to_string(), "SK040-R06");
+    assert_eq!(RuleId::R07MissingAnalyze.to_string(), "SK040-R07");
+
+    // Format analysis in JSON and verify fields
     let rep = analyze_files(Path::new("tests/fixtures/r01_negative.json"), None).unwrap();
-    let md = format_analysis(&rep, OutputFormat::Markdown);
-    assert!(md.contains("No findings detected."));
+    let rep_json = format_analysis(&rep, OutputFormat::Json);
+    assert!(rep_json.contains("\"plan_file\""));
+    assert!(rep_json.contains("\"findings\": []"));
+
+    let pos_rep = analyze_files(
+        Path::new("tests/fixtures/r01_positive.json"),
+        Some(Path::new("tests/fixtures/r06_positive.sql")),
+    )
+    .unwrap();
+    let pos_json = format_analysis(&pos_rep, OutputFormat::Json);
+    assert!(pos_json.contains("\"bottleneck\""));
+    assert!(pos_json.contains("\"findings\""));
+    assert!(pos_json.contains("SK040-R01"));
+    let pos_md = format_analysis(&pos_rep, OutputFormat::Markdown);
+    assert!(pos_md.contains("SK040-R01"));
+
+    // Check error display & code representations
+    let err_too_large = Error::InputTooLarge {
+        size: 200,
+        limit: 100,
+    };
+    assert_eq!(err_too_large.code(), "ERR_INPUT_TOO_LARGE");
+    assert!(err_too_large.to_string().contains("exceeds limit"));
+
+    let err_io = Error::Io("file missing".to_string());
+    assert_eq!(err_io.code(), "ERR_IO");
+    assert!(err_io.to_string().contains("io error"));
+
+    // Check CLI argument edge cases
+    let (code_help, help_out, _) = run_cli(["postgres-explain-review", "--help"]);
+    assert_eq!(code_help, 0);
+    assert!(help_out.contains("postgres-explain-review"));
+
+    let (code_bad_cmd, _, err_bad_cmd) = run_cli(["postgres-explain-review", "-unknown"]);
+    assert_eq!(code_bad_cmd, 2);
+    assert!(err_bad_cmd.contains("ERR_USAGE"));
+
+    let (code_diff_err, _, _) = run_cli(["postgres-explain-review", "diff", "only_one"]);
+    assert_eq!(code_diff_err, 2);
+
+    let (code_diff_flag_err, _, _) =
+        run_cli(["postgres-explain-review", "diff", "-invalid", "a", "b"]);
+    assert_eq!(code_diff_flag_err, 2);
+
+    let (code_diff_md, diff_md_out, _) = run_cli([
+        "postgres-explain-review",
+        "diff",
+        "tests/fixtures/r01_positive.json",
+        "tests/fixtures/r01_negative.json",
+        "--format=md",
+    ]);
+    assert_eq!(code_diff_md, 0);
+    assert!(diff_md_out.contains("Planner total cost"));
+
+    // Check SQL-only analysis
+    let sql_only_rep = analyze_files(Path::new("tests/fixtures/r06_positive.sql"), None).unwrap();
+    assert!(
+        sql_only_rep
+            .findings
+            .iter()
+            .any(|f| f.rule_id == RuleId::R06SqlAntiPattern)
+    );
+
+    // Check text plan without analyze
+    let text_no_analyze = "Seq Scan on accounts  (cost=0.00..10.00 rows=100 width=32)";
+    let parsed_text_no_analyze = analyze_str(text_no_analyze, "plan.txt", None, None).unwrap();
+    assert!(!parsed_text_no_analyze.has_analyze);
+    assert!(
+        parsed_text_no_analyze
+            .findings
+            .iter()
+            .any(|f| f.rule_id == RuleId::R07MissingAnalyze)
+    );
 }
 
 #[test]
