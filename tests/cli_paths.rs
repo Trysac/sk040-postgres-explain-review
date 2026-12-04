@@ -88,9 +88,20 @@ fn cli_accepts_every_analyze_and_diff_flag_spelling() {
 fn library_reports_io_and_read_errors() {
     let missing = Path::new(MISSING);
     assert_eq!(analyze_files(missing, None).unwrap_err().code(), "ERR_IO");
-    assert_eq!(analyze_files(Path::new(PLAN), Some(missing)).unwrap_err().code(), "ERR_IO");
-    assert_eq!(diff_files(Path::new(PLAN), missing).unwrap_err().code(), "ERR_IO");
-    assert_eq!(analyze_files(Path::new("tests"), None).unwrap_err().code(), "ERR_IO");
+    assert_eq!(
+        analyze_files(Path::new(PLAN), Some(missing))
+            .unwrap_err()
+            .code(),
+        "ERR_IO"
+    );
+    assert_eq!(
+        diff_files(Path::new(PLAN), missing).unwrap_err().code(),
+        "ERR_IO"
+    );
+    assert_eq!(
+        analyze_files(Path::new("tests"), None).unwrap_err().code(),
+        "ERR_IO"
+    );
     assert!(analyze_files(Path::new(PLAN), Some(Path::new(SQL))).is_ok());
 }
 
@@ -125,7 +136,10 @@ fn oversized_files_and_inputs_are_rejected() {
 #[test]
 fn blank_inputs_are_rejected() {
     assert_eq!(normalize(" \n\t ").unwrap_err(), Error::Blank);
-    assert_eq!(analyze_str("   ", "blank.json", None, None).unwrap_err(), Error::Blank);
+    assert_eq!(
+        analyze_str("   ", "blank.json", None, None).unwrap_err(),
+        Error::Blank
+    );
 }
 
 #[test]
