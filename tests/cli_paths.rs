@@ -87,30 +87,17 @@ fn cli_accepts_every_analyze_and_diff_flag_spelling() {
 #[test]
 fn library_reports_io_and_read_errors() {
     let missing = Path::new(MISSING);
-    assert_eq!(
-        analyze_files(missing, None).unwrap_err().code(),
-        "ERR_IO"
-    );
-    assert_eq!(
-        analyze_files(Path::new(PLAN), Some(missing))
-            .unwrap_err()
-            .code(),
-        "ERR_IO"
-    );
-    assert_eq!(
-        diff_files(Path::new(PLAN), missing).unwrap_err().code(),
-        "ERR_IO"
-    );
-    assert_eq!(
-        analyze_files(Path::new("tests"), None).unwrap_err().code(),
-        "ERR_IO"
-    );
+    assert_eq!(analyze_files(missing, None).unwrap_err().code(), "ERR_IO");
+    assert_eq!(analyze_files(Path::new(PLAN), Some(missing)).unwrap_err().code(), "ERR_IO");
+    assert_eq!(diff_files(Path::new(PLAN), missing).unwrap_err().code(), "ERR_IO");
+    assert_eq!(analyze_files(Path::new("tests"), None).unwrap_err().code(), "ERR_IO");
     assert!(analyze_files(Path::new(PLAN), Some(Path::new(SQL))).is_ok());
 }
 
 #[test]
 fn oversized_files_and_inputs_are_rejected() {
-    let big = temp_file("oversize.json", &vec![b' '; MAX_INPUT_BYTES + 1]);
+    let bytes = vec![b' '; MAX_INPUT_BYTES + 1];
+    let big = temp_file("oversize.json", &bytes);
     let result = analyze_files(&big, None);
     let _ = fs::remove_file(&big);
     assert_eq!(
@@ -122,10 +109,7 @@ fn oversized_files_and_inputs_are_rejected() {
     );
 
     let huge = "a".repeat(MAX_INPUT_BYTES + 1);
-    assert!(matches!(
-        normalize(&huge),
-        Err(Error::InputTooLarge { .. })
-    ));
+    assert!(matches!(normalize(&huge), Err(Error::InputTooLarge { .. })));
     assert!(matches!(
         analyze_str(&huge, "huge.json", None, None),
         Err(Error::InputTooLarge { .. })
@@ -141,10 +125,7 @@ fn oversized_files_and_inputs_are_rejected() {
 #[test]
 fn blank_inputs_are_rejected() {
     assert_eq!(normalize(" \n\t ").unwrap_err(), Error::Blank);
-    assert_eq!(
-        analyze_str("   ", "blank.json", None, None).unwrap_err(),
-        Error::Blank
-    );
+    assert_eq!(analyze_str("   ", "blank.json", None, None).unwrap_err(), Error::Blank);
 }
 
 #[test]
@@ -161,21 +142,9 @@ fn error_variants_render_stable_codes_and_messages() {
             "ERR_DEPTH_LIMIT_EXCEEDED",
             "input nesting depth exceeds limit of 4",
         ),
-        (
-            Error::InvalidPlan("bad".to_string()),
-            "ERR_INVALID_PLAN",
-            "invalid plan: bad",
-        ),
-        (
-            Error::Io("gone".to_string()),
-            "ERR_IO",
-            "io error: gone",
-        ),
-        (
-            Error::Usage("nope".to_string()),
-            "ERR_USAGE",
-            "usage error: nope",
-        ),
+        (Error::InvalidPlan("bad".to_string()), "ERR_INVALID_PLAN", "invalid plan: bad"),
+        (Error::Io("gone".to_string()), "ERR_IO", "io error: gone"),
+        (Error::Usage("nope".to_string()), "ERR_USAGE", "usage error: nope"),
     ];
     for (err, code, text) in cases {
         assert_eq!(err.code(), code);
