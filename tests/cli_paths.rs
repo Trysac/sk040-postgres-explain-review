@@ -142,9 +142,17 @@ fn error_variants_render_stable_codes_and_messages() {
             "ERR_DEPTH_LIMIT_EXCEEDED",
             "input nesting depth exceeds limit of 4",
         ),
-        (Error::InvalidPlan("bad".to_string()), "ERR_INVALID_PLAN", "invalid plan: bad"),
+        (
+            Error::InvalidPlan("bad".to_string()),
+            "ERR_INVALID_PLAN",
+            "invalid plan: bad",
+        ),
         (Error::Io("gone".to_string()), "ERR_IO", "io error: gone"),
-        (Error::Usage("nope".to_string()), "ERR_USAGE", "usage error: nope"),
+        (
+            Error::Usage("nope".to_string()),
+            "ERR_USAGE",
+            "usage error: nope",
+        ),
     ];
     for (err, code, text) in cases {
         assert_eq!(err.code(), code);
