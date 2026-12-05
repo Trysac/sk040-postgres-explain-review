@@ -48,15 +48,15 @@ fn cli_rejects_malformed_arguments_with_exit_two() {
 fn cli_accepts_every_analyze_and_diff_flag_spelling() {
     let (code, out, _) = run_cli(["postgres-explain-review", "analyze", PLAN]);
     assert_eq!(code, 0);
-    assert!(!out.is_empty());
+    assert_ne!(out, String::new());
 
     let (code, out, _) = run_cli(["analyze", PLAN, "--format=json"]);
     assert_eq!(code, 0);
-    assert!(!out.is_empty());
+    assert_ne!(out, String::new());
 
     let (code, out, _) = run_cli(["analyze", PLAN, "-f", "json"]);
     assert_eq!(code, 0);
-    assert!(!out.is_empty());
+    assert_ne!(out, String::new());
 
     let (code, _, _) = run_cli(["analyze", PLAN, "--format", "md"]);
     assert_eq!(code, 0);
