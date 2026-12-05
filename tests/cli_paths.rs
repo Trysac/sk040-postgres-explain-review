@@ -65,7 +65,7 @@ fn cli_accepts_every_analyze_and_diff_flag_spelling() {
     assert_eq!(code, 0);
 
     let (code, _, _) = run_cli(["analyze", PLAN, "--sql=tests/fixtures/r06_positive.sql"]);
-    assert_eq!(code, 0);
+    assert_eq!(code, 1);
 
     let (code, _, _) = run_cli(["analyze", "--sql", SQL, POSITIVE_PLAN]);
     assert_eq!(code, 1);
