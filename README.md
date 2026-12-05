@@ -1,42 +1,39 @@
 # postgres-explain-review
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/sk040-postgres-explain-review/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/sk040-postgres-explain-review/actions/workflows/ci.yml)
-
-Review Postgres SQL and exported EXPLAIN (ANALYZE, JSON/text) plans: seq scans, bad row estimates, missing indexes, sorts and join choices. Works on files only; never connects to a database
-
-## Problem
-
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+Review Postgres SQL and exported EXPLAIN (ANALYZE, JSON/text) plans: seq scans, bad row estimates, missing indexes, sorts and join choices. Works on files only; never connects to a database.
 
 ## Install
 
 ```sh
-cargo add trysac-postgres-explain-review --git https://github.com/Trysac/sk040-postgres-explain-review
+cargo build --release
 ```
-
-Requires Rust 1.88 or newer. No dependencies outside the standard library.
 
 ## Usage
 
 ```rust
-use postgres_explain_review::{Error, normalize};
-
-// normalize trims surrounding whitespace and lower-cases the text.
-assert_eq!(normalize("  Hello World ").as_deref(), Ok("hello world"));
-
-// Blank input is rejected explicitly instead of returning an empty string.
-assert_eq!(postgres_explain_review::normalize("   "), Err(Error::Blank));
+use postgres_explain_review::{analyze_str, format_analysis, OutputFormat};
+let plan = r#"[{"Plan": {"Node Type": "Seq Scan", "Total Cost": 10.0, "Plan Rows": 10}}]"#;
+let report = analyze_str(plan, "plan.json", None, None).unwrap();
+let rendered = format_analysis(&report, OutputFormat::Json);
+assert!(rendered.contains("findings"));
 ```
 
-## Documentation
+## API Summary
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+- **Commands**: `analyze <plan> [--sql <path>] [--format json|md]`, `diff <before> <after> [--format json|md]`
+- **Error Codes**: `ERR_BLANK_INPUT`, `ERR_INPUT_TOO_LARGE`, `ERR_DEPTH_LIMIT_EXCEEDED`, `ERR_INVALID_PLAN`, `ERR_IO`, `ERR_USAGE`
+- **Limits**: `MAX_INPUT_BYTES` = 10 MiB, `MAX_PARSE_DEPTH` = 64
 
-## License
+## Why not existing alternatives?
 
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+Unlike alternatives that require database connections or complex execution environments, `postgres-explain-review` operates entirely offline on static plan files, ensuring zero interference with production environments.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | No findings detected |
+| 1 | One or more findings detected |
+| 2 | Usage error or unreadable/invalid input |
+
+See `docs/SECURITY.md` for the threat model.

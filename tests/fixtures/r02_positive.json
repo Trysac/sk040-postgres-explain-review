@@ -1,0 +1,18 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Index Scan",
+      "Index Name": "idx_events_tenant",
+      "Relation Name": "events",
+      "Startup Cost": 0.42,
+      "Total Cost": 12.50,
+      "Plan Rows": 50,
+      "Plan Width": 48,
+      "Actual Startup Time": 0.030,
+      "Actual Total Time": 18.400,
+      "Actual Rows": 5000,
+      "Actual Loops": 1,
+      "Rows Removed by Filter": 0
+    }
+  }
+]

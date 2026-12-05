@@ -1,0 +1,19 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Index Scan",
+      "Index Name": "idx_shipments_org",
+      "Relation Name": "shipments",
+      "Startup Cost": 0.42,
+      "Total Cost": 420.00,
+      "Plan Rows": 200,
+      "Plan Width": 64,
+      "Actual Startup Time": 0.040,
+      "Actual Total Time": 19.200,
+      "Actual Rows": 200,
+      "Actual Loops": 1,
+      "Filter": "(carrier = 'DHL')",
+      "Rows Removed by Filter": 1800
+    }
+  }
+]

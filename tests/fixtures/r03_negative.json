@@ -1,0 +1,19 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Sort",
+      "Startup Cost": 45.00,
+      "Total Cost": 49.00,
+      "Plan Rows": 500,
+      "Plan Width": 120,
+      "Actual Startup Time": 0.850,
+      "Actual Total Time": 1.200,
+      "Actual Rows": 500,
+      "Actual Loops": 1,
+      "Sort Key": ["created_at DESC"],
+      "Sort Method": "quicksort",
+      "Sort Space Used": 64,
+      "Sort Space Type": "Memory"
+    }
+  }
+]

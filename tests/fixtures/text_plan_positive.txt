@@ -1,0 +1,8 @@
+Sort  (cost=4500.00..4900.00 rows=50000 width=120) (actual time=85.000..120.500 rows=50000 loops=1)
+  Sort Key: created_at DESC
+  Sort Method: external merge  Disk: 16384kB
+  ->  Seq Scan on orders  (cost=0.00..1850.00 rows=1000 width=64) (actual time=0.020..45.200 rows=100 rows=1000 loops=1)
+        Filter: (status = 'pending'::text)
+        Rows Removed by Filter: 99000
+Planning Time: 0.150 ms
+Execution Time: 125.400 ms

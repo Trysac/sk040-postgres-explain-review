@@ -1,24 +1,17 @@
-# Security notes
+# Security & Threat Model
 
-## Threat model
+## Threat Model
 
-`trysac-postgres-explain-review` is a pure library without I/O. The main risks are:
+`postgres-explain-review` processes untrusted `SQL` files and `EXPLAIN` plans supplied by users. It is designed to operate without privileged access or network connectivity.
 
-- **Supply chain**: a compromised dependency or CI action. Mitigation: standard library only,
-  `Cargo.lock` with crates.io checksums and `--locked` builds, `cargo-audit` (RustSec) and
-  OSV-Scanner in the gates, Dependabot weekly updates, actions pinned by commit SHA, minimal
-  workflow permissions.
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` files are git-ignored.
-- **Insecure code**: memory unsafety, disabled TLS verification, command injection. Mitigation:
-  `unsafe_code = "forbid"` in `Cargo.toml`, clippy with `-D warnings`, and the factory's Semgrep
-  rules (`.semgrep/factory-rules.yml`, `nosemgrep` ignored); fix the code instead of silencing it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and return
-  explicit errors; never panic on input; never spawn a shell with untrusted data.
+## Limits
 
-## Publishing
+- **Input Size**: `MAX_INPUT_BYTES` = 10,485,760 bytes (10 MiB).
+- **Recursion Depth**: `MAX_PARSE_DEPTH` = 64 levels.
+- **Networking**: No network socket operations, no API calls, no environment variable reads.
+- **Memory**: Memory consumption is bounded by the input size and maximum depth.
 
-Releases are git tags; publishing to crates.io needs a registry token, which is never stored in the
-repository.
+## Not Defended
 
-To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+- Maliciously crafted inputs designed to deceive users regarding query performance.
+- Logic flaws in performance recommendations that require human oversight.

@@ -1,0 +1,43 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Nested Loop",
+      "Startup Cost": 0.58,
+      "Total Cost": 85.00,
+      "Plan Rows": 200,
+      "Plan Width": 96,
+      "Actual Startup Time": 0.020,
+      "Actual Total Time": 1.800,
+      "Actual Rows": 200,
+      "Actual Loops": 1,
+      "Plans": [
+        {
+          "Node Type": "Index Scan",
+          "Index Name": "idx_customers_region",
+          "Relation Name": "customers",
+          "Startup Cost": 0.29,
+          "Total Cost": 12.00,
+          "Plan Rows": 50,
+          "Plan Width": 48,
+          "Actual Startup Time": 0.010,
+          "Actual Total Time": 0.300,
+          "Actual Rows": 50,
+          "Actual Loops": 1
+        },
+        {
+          "Node Type": "Index Scan",
+          "Index Name": "idx_invoices_customer_id",
+          "Relation Name": "invoices",
+          "Startup Cost": 0.29,
+          "Total Cost": 1.40,
+          "Plan Rows": 4,
+          "Plan Width": 48,
+          "Actual Startup Time": 0.005,
+          "Actual Total Time": 0.025,
+          "Actual Rows": 4,
+          "Actual Loops": 50
+        }
+      ]
+    }
+  }
+]
