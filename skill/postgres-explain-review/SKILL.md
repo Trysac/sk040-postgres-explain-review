@@ -1,6 +1,8 @@
 ---
 name: postgres-explain-review
 description: "Review Postgres SQL and exported EXPLAIN (ANALYZE, JSON/text) plans: seq scans, bad row estimates, missing indexes, sorts and join choices. Works on files only; never connects to a database."
+metadata:
+  version: "1.0.0"
 ---
 
 # Postgres EXPLAIN & SQL Review (Lite)
@@ -13,6 +15,14 @@ Activate this skill when the user:
 - Asks why a PostgreSQL query is slow and shares an `EXPLAIN` plan or `.sql` file.
 - Mentions `Seq Scan`, `Rows Removed by Filter`, `Nested Loop`, or `Sort Method: external`.
 - Requests index recommendations for a slow query.
+
+## When NOT to use
+
+- MySQL or MariaDB plans: use mysql-explain-tuning.
+- Migrations that lock tables: use zero-downtime-migrations.
+- Designing indexes and keys before queries exist: use schema-index-design-review.
+- Live diagnosis on a database: the skill reads exported plans and SQL files only; run EXPLAIN (ANALYZE) yourself and export the result.
+- N+1 query patterns in ORM code: use spring-boot3-review or dotnet-modern, which look at the calling code.
 
 ## Agent Workflow
 
